@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useState } from "react";
+import { TrackThumbnail } from '@/components/TrackThumbnail';
 interface HomeTabProps {
   tracks: Track[];
   playlists: Playlist[];
@@ -95,7 +96,8 @@ export const HomeTab = ({
           <h2 className="text-xl font-semibold mb-4">Recently Added</h2>
           <div className="space-y-3">
             {recentTracks.map(track => <div key={track.id} className="group track-item">
-                <div className="flex-1 min-w-0 mr-4 overflow-hidden">
+                <TrackThumbnail track={track} />
+                <div className="flex-1 min-w-0 overflow-hidden">
                   <EditableTitle
                     title={track.title}
                     onSave={(newTitle) => onRenameTrack(track.id, newTitle)}

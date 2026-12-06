@@ -6,6 +6,7 @@ import { FileUpload } from "@/components/FileUpload";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { HeartButton } from "@/components/HeartButton";
+import { TrackThumbnail } from '@/components/TrackThumbnail';
 
 interface AddTabProps {
   tracks: Track[];
@@ -77,8 +78,9 @@ export const AddTab = ({
             {tracks.map((track, index) => (
               <div key={track.id} className="soundwave-card p-4">
                 <div className="flex items-center gap-3">
+                  <TrackThumbnail track={track} />
                   {/* Track Info */}
-                  <div className="flex-1 min-w-0 w-0 mr-4 overflow-hidden">
+                  <div className="flex-1 min-w-0 w-0 overflow-hidden">
                     <EditableTitle
                       title={track.title}
                       onSave={(newTitle) => onRenameTrack(track.id, newTitle)}
@@ -87,7 +89,7 @@ export const AddTab = ({
                       showButton={false}
                     />
                     <p className="text-sm text-muted-foreground truncate mt-1">{track.artist || 'TKPlaylist'}</p>
-                    <div className="flex items-center gap-4 text-xs text-muted-foreground mt-2">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground mt-2">
                       <span className="flex items-center">
                         <Clock className="h-3 w-3 mr-1" />
                         {formatTime(track.duration)}

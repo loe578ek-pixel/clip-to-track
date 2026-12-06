@@ -6,6 +6,7 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { TrackThumbnail } from '@/components/TrackThumbnail';
 
 interface PlaylistSortableTrackItemProps {
   track: Track;
@@ -65,11 +66,7 @@ export const PlaylistSortableTrackItem = ({
           <div {...listeners} aria-label="Drag to reorder" className="flex-shrink-0 text-primary touch-none cursor-grab active:cursor-grabbing p-2 -m-2 rounded-lg">
             <GripVertical className="h-5 w-5" />
           </div>
-          <div className="w-5 flex justify-center flex-shrink-0">
-            <span className="text-muted-foreground/70 text-[11px] font-semibold tabular-nums">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-          </div>
+          <TrackThumbnail track={track} className="h-9 w-9" />
           <Button
             variant="ghost"
             size="icon"
@@ -88,11 +85,7 @@ export const PlaylistSortableTrackItem = ({
         </div>
       ) : (
         <>
-          <div className="w-5 flex justify-center flex-shrink-0">
-            <span className="text-muted-foreground/70 text-[11px] font-semibold tabular-nums">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-          </div>
+          <TrackThumbnail track={track} className="h-9 w-9" />
           <Button
             variant="ghost"
             size="icon"

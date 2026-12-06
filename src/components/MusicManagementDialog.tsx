@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Track } from "@/pages/Index";
 import { audioStorageService } from "@/lib/audioStorage";
+import { TrackThumbnail } from '@/components/TrackThumbnail';
 
 interface MusicManagementDialogProps {
   isOpen: boolean;
@@ -128,6 +129,7 @@ export const MusicManagementDialog = ({
                   className="group flex items-center gap-2 p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors"
                 >
                   {/* Track Info */}
+                  <TrackThumbnail track={track} />
                   <div className="flex-1 min-w-0 w-0 mr-3 overflow-hidden">
                     <EditableTitle
                       title={track.title}

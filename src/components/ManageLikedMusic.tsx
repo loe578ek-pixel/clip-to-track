@@ -22,6 +22,7 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { TrackThumbnail } from '@/components/TrackThumbnail';
 
 interface ManageLikedMusicProps {
   tracks: Track[];
@@ -83,11 +84,7 @@ const SortableTrackItem = ({
       {/* Tight Left Section: Number + Play + Title */}
       <div className="flex items-center flex-1 min-w-0 mr-2">
         {/* Song Number - Close to left edge */}
-        <div className="w-3 flex justify-start items-center flex-shrink-0">
-          <span className="text-muted-foreground text-sm font-medium">
-            {index + 1}
-          </span>
-        </div>
+        <TrackThumbnail track={track} />
 
         {/* Play Button - Minimal gap from number */}
         <Button

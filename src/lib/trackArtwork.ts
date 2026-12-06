@@ -6,6 +6,8 @@ const SEEK_FRACTIONS = [0.25, 0.5, 0.1];
 
 // In-memory cache so the lockscreen artwork is generated once per track.
 const cache = new Map<string, string | null>();
+const pending = new Map<string, Promise<string | null>>();
+let captureQueue: Promise<unknown> = Promise.resolve();
 let fallbackPromise: Promise<string | null> | null = null;
 
 interface ArtworkTrack {
@@ -20,11 +22,19 @@ interface ArtworkTrack {
  */
 export async function getTrackArtwork(track: ArtworkTrack): Promise<string | null> {
   if (cache.has(track.id)) return cache.get(track.id) ?? getFallbackArtwork();
-  const frame = track.videoFilePath
-    ? await runOptionalImportStage('Thumbnail generation', () => captureSquareFrame(track.videoFilePath as string)) ?? null
-    : null;
-  cache.set(track.id, frame);
-  return frame ?? getFallbackArtwork();
+  const existing = pending.get(track.id);
+  if (existing) return existing;
+  const videoPath = track.videoFilePath;
+  const task = captureQueue.then(async () => {
+    const frame = videoPath
+      ? await runOptionalImportStage('Thumbnail generation', () => captureSquareFrame(videoPath)) ?? null
+      : null;
+    cache.set(track.id, frame);
+    return frame ?? getFallbackArtwork();
+  });
+  pending.set(track.id, task);
+  captureQueue = task.catch(() => null);
+  try { return await task; } finally { pending.delete(track.id); }
 }
 
 export function forgetTrackArtwork(trackId: string) {

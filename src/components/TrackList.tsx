@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Track, Playlist } from "@/pages/Index";
 import { HeartButton } from "@/components/HeartButton";
+import { TrackThumbnail } from '@/components/TrackThumbnail';
 
 interface TrackListProps {
   tracks: Track[];
@@ -91,6 +92,7 @@ export const TrackList = ({
             </div>
 
             {/* Track Info */}
+            <TrackThumbnail track={track} />
             <div className="flex-1 min-w-0">
               <h4 className="font-medium truncate">{track.title}</h4>
               <p className="text-sm text-muted-foreground truncate">

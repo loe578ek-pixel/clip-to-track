@@ -16,3 +16,8 @@
 - [x] Compare the two additional MOV samples: v1c044g50000db3cqk7og65pecvoeo80 has no matching jingle (maximum normalized correlation 0.24183) and no visual outro; v26044gc0000db22kq7og65gi90fu38g contains the reference jingle (0.99987) and a visual outro beginning before the reference match. Across the supplied corpus, eleven positive matches score 0.97893–1.00000; one negative is insufficient to guarantee no false positives.
 - [x] Implement reference-based TikTok jingle recognition with shared audio/video endpoint (cut 0.45 s before the jingle, covering the end card lead measured on all samples). Validated offline on 19 positives (0.975-1.000), 1 real and 19 synthetic negatives (max 0.40), and in the browser preview.
 - [ ] Physical iPhone check of the new cut on fresh imports (requires user's new native build).
+
+- [ ] Add shared lazy thumbnails to every music list without parallel video decoding.
+- [ ] Restore native Google sign-in; shared iPhone/Android account access depends on Google client configuration.
+- [ ] Secure cross-platform Premium against the verified account and RevenueCat expiration.
+- [ ] Improve iOS delayed lock-screen resume and document device validation limitations.

@@ -89,6 +89,19 @@ class RevenueCatService {
     }
   }
 
+  /** Ties store purchases to the signed-in account so another device can verify them. */
+  async identify(userId: string | null): Promise<void> {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+      if (!this.initialized) await this.initialize();
+      if (!this.Purchases) return;
+      if (userId) await this.Purchases.logIn({ appUserID: userId });
+      else if (!(await this.Purchases.isAnonymous())?.isAnonymous) await this.Purchases.logOut();
+    } catch (error) {
+      console.error("❌ RevenueCat identify error:", error);
+    }
+  }
+
   /**
    * Returns a trial anchor date tied to the RevenueCat / App Store receipt
    * for this Apple ID. Survives account deletion & re-signup because it is

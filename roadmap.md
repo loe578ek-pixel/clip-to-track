@@ -17,7 +17,7 @@
 - [x] Implement reference-based TikTok jingle recognition with shared audio/video endpoint (cut 0.45 s before the jingle, covering the end card lead measured on all samples). Validated offline on 19 positives (0.975-1.000), 1 real and 19 synthetic negatives (max 0.40), and in the browser preview.
 - [ ] Physical iPhone check of the new cut on fresh imports (requires user's new native build).
 
-- [ ] Add shared lazy thumbnails to every music list without parallel video decoding.
-- [ ] Restore native Google sign-in; shared iPhone/Android account access depends on Google client configuration.
-- [ ] Secure cross-platform Premium against the verified account and RevenueCat expiration.
-- [ ] Improve iOS delayed lock-screen resume and document device validation limitations.
+- [x] Add shared lazy thumbnails to every music list without parallel video decoding.
+- [ ] Native Google sign-in code is ready; blocked on the user-supplied Google Web/iOS client IDs and iOS URL scheme.
+- [x] Secure cross-platform Premium against the verified account and RevenueCat expiration.
+- [x] Improve iOS delayed lock-screen resume and document device validation limitations.

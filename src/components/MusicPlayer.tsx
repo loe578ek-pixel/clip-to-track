@@ -43,13 +43,18 @@ export const MusicPlayer = ({ track, onNext, onPrevious, onEnded, autoPlay = fal
     
     const callbacks = {
       onPlay: () => {
-        if (audioRef.current) {
-          audioRef.current.play().then(() => {
-            setIsPlaying(true);
-          }).catch(error => {
-            console.error('Error playing from media controls:', error);
-          });
-        }
+        const audio = audioRef.current;
+        if (!audio) return;
+        const resume = () => audio.play().then(() => setIsPlaying(true));
+        resume().catch(() => {
+          // iOS may drop the paused media buffer after a long lock; reload in place.
+          const position = audio.currentTime;
+          audio.load();
+          audio.addEventListener('loadedmetadata', () => {
+            audio.currentTime = position;
+            resume().catch(error => console.error('Error playing from media controls:', error));
+          }, { once: true });
+        });
       },
       onPause: () => {
         if (audioRef.current) {

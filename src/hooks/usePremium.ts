@@ -28,14 +28,17 @@ export const usePremium = (): PremiumState => {
   const [daysRemaining, setDaysRemaining] = useState<number | null>(null);
 
   const syncPremiumToSupabase = useCallback(async (premium: boolean) => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        await supabase.from("profiles").update({ is_premium: premium }).eq("id", user.id);
-      }
-    } catch (err) {
-      console.error("Error syncing premium status:", err);
-    }
+    // Premium is written only by the server after RevenueCat verification.
+    void premium;
+  }, []);
+
+  const verifyAccountPremium = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+    await revenueCatService.identify(user.id);
+    const { data, error } = await supabase.functions.invoke("sync-premium");
+    if (error) { console.error("Premium verification failed:", error); return null; }
+    return data as { isPremium: boolean; expiresAt: string | null };
   }, []);
 
   const evaluateTrialFromAnchor = useCallback((anchorIso: string) => {
@@ -104,20 +107,16 @@ export const usePremium = (): PremiumState => {
         return;
       }
 
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("is_premium")
-          .eq("id", user.id)
-          .single();
-
-        if (profile?.is_premium) {
-          setIsPremium(true);
-          setTrialExpired(false);
-          setLoading(false);
-          return;
+      const accountPremium = await verifyAccountPremium();
+      if (accountPremium?.isPremium) {
+        setIsPremium(true);
+        setTrialExpired(false);
+        if (accountPremium.expiresAt) {
+          const diffMs = new Date(accountPremium.expiresAt).getTime() - Date.now();
+          setDaysRemaining(Math.max(0, Math.ceil(diffMs / 86400000)));
         }
+        setLoading(false);
+        return;
       }
 
       // Not premium — anchor the trial to the RevenueCat / App Store receipt.
@@ -145,7 +144,7 @@ export const usePremium = (): PremiumState => {
     } finally {
       setLoading(false);
     }
-  }, [syncPremiumToSupabase, evaluateLocalTrial, evaluateTrialFromAnchor]);
+  }, [syncPremiumToSupabase, evaluateLocalTrial, evaluateTrialFromAnchor, verifyAccountPremium]);
 
   const startTrial = useCallback(() => {
     // On native, prefer the RC receipt-anchored date so users can't reset
@@ -193,6 +192,15 @@ export const usePremium = (): PremiumState => {
 
   useEffect(() => {
     checkStatus();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+        setTimeout(() => {
+          if (!session) void revenueCatService.identify(null);
+          void checkStatus();
+        }, 0);
+      }
+    });
+    return () => subscription.unsubscribe();
   }, [checkStatus]);
 
   const refreshPremiumDays = useCallback(async () => {
@@ -215,10 +223,10 @@ export const usePremium = (): PremiumState => {
       setIsPremium(true);
       setTrialExpired(false);
       await refreshPremiumDays();
-      await syncPremiumToSupabase(true);
+      await verifyAccountPremium();
     }
     return success;
-  }, [syncPremiumToSupabase, refreshPremiumDays]);
+  }, [refreshPremiumDays, verifyAccountPremium]);
 
   const restore = useCallback(async (): Promise<boolean> => {
     const success = await revenueCatService.restorePurchases();
@@ -226,10 +234,10 @@ export const usePremium = (): PremiumState => {
       setIsPremium(true);
       setTrialExpired(false);
       await refreshPremiumDays();
-      await syncPremiumToSupabase(true);
+      await verifyAccountPremium();
     }
     return success;
-  }, [syncPremiumToSupabase, refreshPremiumDays]);
+  }, [refreshPremiumDays, verifyAccountPremium]);
 
 
   return { loading, isPremium, trialExpired, trialStarted, daysRemaining, purchase, restore, startTrial };

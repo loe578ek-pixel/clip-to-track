@@ -17,6 +17,7 @@ class StorageService {
     TRACKS: 'soundwave-tracks',
     PLAYLISTS: 'soundwave-playlists',
     REPEAT_COUNTS: 'soundwave-repeat-counts',
+    PLAY_COUNTS: 'soundwave-play-counts',
     LIKED_TRACKS: 'soundwave-liked-tracks',
     APP_SETTINGS: 'soundwave-app-settings'
   };
@@ -133,6 +134,28 @@ class StorageService {
       return JSON.parse(value);
     } catch (error) {
       console.error('Error loading repeat counts:', error);
+      return {};
+    }
+  }
+
+  async savePlayCounts(playCounts: Record<string, number>): Promise<void> {
+    try {
+      await Preferences.set({
+        key: this.STORAGE_KEYS.PLAY_COUNTS,
+        value: JSON.stringify(playCounts)
+      });
+    } catch (error) {
+      console.error('Error saving play counts:', error);
+      throw error;
+    }
+  }
+
+  async loadPlayCounts(): Promise<Record<string, number>> {
+    try {
+      const { value } = await Preferences.get({ key: this.STORAGE_KEYS.PLAY_COUNTS });
+      return value ? JSON.parse(value) : {};
+    } catch (error) {
+      console.error('Error loading play counts:', error);
       return {};
     }
   }
@@ -316,6 +339,7 @@ class StorageService {
         Preferences.remove({ key: this.STORAGE_KEYS.TRACKS }),
         Preferences.remove({ key: this.STORAGE_KEYS.PLAYLISTS }),
         Preferences.remove({ key: this.STORAGE_KEYS.REPEAT_COUNTS }),
+        Preferences.remove({ key: this.STORAGE_KEYS.PLAY_COUNTS }),
         Preferences.remove({ key: this.STORAGE_KEYS.LIKED_TRACKS }),
         Preferences.remove({ key: this.STORAGE_KEYS.APP_SETTINGS })
       ]);

@@ -9,6 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useState } from "react";
 import { TrackThumbnail } from '@/components/TrackThumbnail';
+import { rankMostPlayed } from '@/lib/listeningStats';
 interface HomeTabProps {
   tracks: Track[];
   playlists: Playlist[];
@@ -22,6 +23,7 @@ interface HomeTabProps {
   onToggleLike: (trackId: string) => void;
   onPlayLikedMusic: () => void;
   trackRepeatCounts: Record<string, number>;
+  playCounts: Record<string, number>;
   onUpdateTrackRepeat: (trackId: string, repeatCount: number) => void;
   onReorderLikedTracks: (trackIds: string[]) => void;
   onRenameTrack: (trackId: string, newTitle: string) => void;
@@ -39,6 +41,7 @@ export const HomeTab = ({
   onToggleLike,
   onPlayLikedMusic,
   trackRepeatCounts,
+  playCounts,
   onUpdateTrackRepeat,
   onReorderLikedTracks,
   onRenameTrack
@@ -51,6 +54,7 @@ export const HomeTab = ({
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   };
   const recentTracks = tracks.slice(0, 6);
+  const mostPlayedTracks = rankMostPlayed(tracks, playCounts, 4);
   if (showManageLikedMusic) {
     return <ManageLikedMusic tracks={tracks} likedTracks={likedTracks} likedTracksOrder={likedTracksOrder} trackRepeatCounts={trackRepeatCounts} onToggleLike={onToggleLike} onPlayTrack={onPlayTrack} onUpdateTrackRepeat={onUpdateTrackRepeat} onReorderLikedTracks={onReorderLikedTracks} onBack={() => setShowManageLikedMusic(false)} />;
   }
@@ -87,6 +91,34 @@ export const HomeTab = ({
         })}
           </div>
         </div>}
+
+      {mostPlayedTracks.length > 0 && <section aria-labelledby="most-played-heading">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div>
+            <h2 id="most-played-heading" className="text-xl font-semibold">Most Played</h2>
+            <p className="text-xs text-muted-foreground">Your personal chart</p>
+          </div>
+          <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Top 4</span>
+        </div>
+        <div className="grid grid-cols-4 gap-2">
+          {mostPlayedTracks.map((track, index) => <button
+            type="button"
+            key={track.id}
+            className={`most-played-card ${currentTrack?.id === track.id ? 'is-playing' : ''}`}
+            onClick={() => onPlayTrack(track)}
+            aria-label={`Play ${track.title}`}
+          >
+            <span className="relative block">
+              <TrackThumbnail track={track} className="aspect-square h-auto w-full rounded-xl" />
+              <span className="most-played-rank">{index + 1}</span>
+            </span>
+            <span className="mt-2 block truncate text-left text-xs font-semibold">{track.title}</span>
+            <span className="mt-0.5 block truncate text-left text-[10px] text-muted-foreground">
+              {playCounts[track.id] || 0} {(playCounts[track.id] || 0) === 1 ? 'play' : 'plays'}
+            </span>
+          </button>)}
+        </div>
+      </section>}
 
       {/* Liked Music Section */}
       <LikedMusicSection likedTracks={likedTracks} tracks={tracks} onPlayLikedMusic={onPlayLikedMusic} onManageLikedMusic={() => setShowManageLikedMusic(true)} />

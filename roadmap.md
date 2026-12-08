@@ -21,3 +21,7 @@
 - [ ] Native Google sign-in code is ready; blocked on the user-supplied Google Web/iOS client IDs and iOS URL scheme.
 - [x] Secure cross-platform Premium against the verified account and RevenueCat expiration.
 - [x] Improve iOS delayed lock-screen resume and document device validation limitations.
+- [x] Refresh the in-app player with Spotify-inspired artwork, vinyl detail and clearer controls on iPhone and Android.
+- [x] Add remembered blue, pink, purple, red and orange accent choices below Display mode.
+- [x] Add four persistent most-played track cards between the five playlists and Liked Music, then verify the updated Home and Settings layouts.
+- [ ] Physical iPhone/Android check of the refreshed player, accent persistence and most-played ranking (requires the user's new native builds and devices).

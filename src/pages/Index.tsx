@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { HomeTab } from "@/components/tabs/HomeTab";
 import { AddTab } from "@/components/tabs/AddTab";
@@ -14,6 +14,8 @@ import { toast } from "sonner";
 import { BackgroundVideo } from '@/components/BackgroundVideo';
 import { useBackgroundTrack } from '@/hooks/useBackgroundTrack';
 import { useDisplayMode } from '@/hooks/useDisplayMode';
+import { useAccentTheme } from '@/hooks/useAccentTheme';
+import { incrementPlayCount } from '@/lib/listeningStats';
 import { videoStorage } from '@/lib/videoStorage';
 import { Button } from '@/components/ui/button';
 import { Eye, EyeOff } from 'lucide-react';
@@ -59,6 +61,7 @@ export interface Playlist {
 
 const Index = () => {
   const { displayMode, changeDisplayMode, displayModeReady } = useDisplayMode();
+  const { accentTheme, changeAccentTheme, accentThemeReady } = useAccentTheme();
   const [interfaceHidden, setInterfaceHidden] = useState(false);
   const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(null);
   const isGlass = displayMode !== 'classic';
@@ -76,6 +79,7 @@ const Index = () => {
   const [currentPlaylistTrackIndex, setCurrentPlaylistTrackIndex] = useState<number>(-1);
   const [trackRepeatCounts, setTrackRepeatCounts] = useState<Record<string, number>>({});
   const [currentTrackPlayCount, setCurrentTrackPlayCount] = useState<Record<string, number>>({});
+  const [playCounts, setPlayCounts] = useState<Record<string, number>>({});
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [likedTracks, setLikedTracks] = useState<Set<string>>(new Set());
@@ -93,12 +97,14 @@ const Index = () => {
           savedTracks,
           savedPlaylists,
           savedRepeatCounts,
-          savedLikedTracks
+          savedLikedTracks,
+          savedPlayCounts
         ] = await Promise.all([
           storageService.loadTracks(),
           storageService.loadPlaylists(),
           storageService.loadRepeatCounts(),
-          storageService.loadLikedTracks()
+          storageService.loadLikedTracks(),
+          storageService.loadPlayCounts()
         ]);
         
         setTracks(savedTracks);
@@ -110,6 +116,7 @@ const Index = () => {
         }
         setPlaylists(basePlaylists);
         setTrackRepeatCounts(savedRepeatCounts);
+        setPlayCounts(savedPlayCounts);
         setLikedTracks(new Set(savedLikedTracks));
         setLikedTracksOrder(savedLikedTracks);
         
@@ -144,6 +151,15 @@ const Index = () => {
     if (!isDataLoaded) return;
     storageService.saveRepeatCounts(trackRepeatCounts);
   }, [trackRepeatCounts, isDataLoaded]);
+
+  useEffect(() => {
+    if (!isDataLoaded) return;
+    storageService.savePlayCounts(playCounts).catch(error => console.error('Error saving play counts:', error));
+  }, [playCounts, isDataLoaded]);
+
+  const recordTrackPlay = useCallback((trackId: string) => {
+    setPlayCounts(previous => incrementPlayCount(previous, trackId));
+  }, []);
 
   // Save liked tracks with Capacitor storage
   useEffect(() => {
@@ -485,6 +501,7 @@ const Index = () => {
       setCurrentPlaylistId(null);
       setCurrentPlaylistName(null);
       setTrackRepeatCounts({});
+      setPlayCounts({});
       setLikedTracks(new Set());
       
       // Clear localStorage as fallback
@@ -499,6 +516,7 @@ const Index = () => {
       setCurrentPlaylistId(null);
       setCurrentPlaylistName(null);
       setTrackRepeatCounts({});
+      setPlayCounts({});
       setLikedTracks(new Set());
       localStorage.clear();
     }
@@ -523,6 +541,7 @@ const Index = () => {
       setCurrentPlaylistId(null);
       setTrackRepeatCounts({});
       setCurrentTrackPlayCount({});
+      setPlayCounts({});
       setLikedTracks(new Set());
       
       // Clear music-related localStorage as fallback
@@ -540,6 +559,7 @@ const Index = () => {
       setCurrentPlaylistId(null);
       setTrackRepeatCounts({});
       setCurrentTrackPlayCount({});
+      setPlayCounts({});
       setLikedTracks(new Set());
       
       localStorage.removeItem('soundwave-tracks');
@@ -569,6 +589,11 @@ const Index = () => {
       // Clear track repeat count
       setTrackRepeatCounts(prev => {
         const { [trackId]: _, ...rest } = prev;
+        return rest;
+      });
+      
+      setPlayCounts(previous => {
+        const { [trackId]: _, ...rest } = previous;
         return rest;
       });
       
@@ -657,6 +682,7 @@ const Index = () => {
           onToggleLike={handleToggleLike} 
           onPlayLikedMusic={handlePlayLikedMusic} 
           trackRepeatCounts={trackRepeatCounts}
+          playCounts={playCounts}
           onUpdateTrackRepeat={handleUpdateTrackRepeat}
           onReorderLikedTracks={handleReorderLikedTracks}
           onRenameTrack={handleRenameTrack}
@@ -681,7 +707,7 @@ const Index = () => {
           />
         );
       case 'settings':
-        return <SettingsTab displayMode={displayMode} onDisplayModeChange={changeDisplayMode} displayModeReady={displayModeReady} onClearAllData={handleClearAllData} onClearMusicFiles={handleClearMusicFiles} tracks={tracks} onDeleteTrack={handleDeleteTrack} likedTracks={likedTracks} onToggleLike={handleToggleLike} onRenameTrack={handleRenameTrack} isPremium={isPremium} daysRemaining={daysRemaining} trialExpired={trialExpired} onPurchase={purchase} onRestore={restore} />;
+        return <SettingsTab displayMode={displayMode} onDisplayModeChange={changeDisplayMode} displayModeReady={displayModeReady} accentTheme={accentTheme} onAccentThemeChange={changeAccentTheme} accentThemeReady={accentThemeReady} onClearAllData={handleClearAllData} onClearMusicFiles={handleClearMusicFiles} tracks={tracks} onDeleteTrack={handleDeleteTrack} likedTracks={likedTracks} onToggleLike={handleToggleLike} onRenameTrack={handleRenameTrack} isPremium={isPremium} daysRemaining={daysRemaining} trialExpired={trialExpired} onPurchase={purchase} onRestore={restore} />;
       default:
         return <HomeTab 
           tracks={tracks} 
@@ -696,6 +722,7 @@ const Index = () => {
           onToggleLike={handleToggleLike} 
           onPlayLikedMusic={handlePlayLikedMusic} 
           trackRepeatCounts={trackRepeatCounts}
+          playCounts={playCounts}
           onUpdateTrackRepeat={handleUpdateTrackRepeat}
           onReorderLikedTracks={handleReorderLikedTracks}
           onRenameTrack={handleRenameTrack}
@@ -746,6 +773,7 @@ const Index = () => {
                 autoPlay={isAutoPlaying}
                 playlistName={currentPlaylistName}
                 onAudioElement={setAudioElement}
+                onPlaybackStart={recordTrackPlay}
               />
             </div>
           )}

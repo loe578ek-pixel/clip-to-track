@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 
 import { Track } from "@/pages/Index";
+import { TrackThumbnail } from "@/components/TrackThumbnail";
 import { useVolume } from "@/contexts/VolumeContext";
 import { mediaSession } from "@/lib/mediaSession";
 import { nativeMediaControls } from "@/lib/nativeMediaControls";
@@ -20,9 +21,10 @@ interface MusicPlayerProps {
   autoPlay?: boolean;
   playlistName?: string;
   onAudioElement?: (audio: HTMLAudioElement | null) => void;
+  onPlaybackStart?: (trackId: string) => void;
 }
 
-export const MusicPlayer = ({ track, onNext, onPrevious, onEnded, autoPlay = false, playlistName, onAudioElement }: MusicPlayerProps) => {
+export const MusicPlayer = ({ track, onNext, onPrevious, onEnded, autoPlay = false, playlistName, onAudioElement, onPlaybackStart }: MusicPlayerProps) => {
   const { masterVolume } = useVolume();
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -32,6 +34,7 @@ export const MusicPlayer = ({ track, onNext, onPrevious, onEnded, autoPlay = fal
   const [repeatMode, setRepeatMode] = useState<'off' | 'one' | 'all'>('off');
   const audioRef = useRef<HTMLAudioElement>(null);
   const lastSkipRef = useRef(0);
+  const countedPlaybackRef = useRef<string | null>(null);
   useEffect(() => {
     onAudioElement?.(audioRef.current);
     return () => onAudioElement?.(null);
@@ -253,6 +256,11 @@ export const MusicPlayer = ({ track, onNext, onPrevious, onEnded, autoPlay = fal
     };
     const handlePlay = () => {
       setIsPlaying(true);
+      const playbackId = `${track.id}:${track.playbackKey || 'initial'}`;
+      if (countedPlaybackRef.current !== playbackId) {
+        countedPlaybackRef.current = playbackId;
+        onPlaybackStart?.(track.id);
+      }
       const isNative = Capacitor.isNativePlatform();
       if (isNative) {
         nativeMediaControls.updatePlaybackState(true, audio.currentTime);
@@ -296,7 +304,7 @@ export const MusicPlayer = ({ track, onNext, onPrevious, onEnded, autoPlay = fal
       audio.removeEventListener('pause', handlePause);
       audio.removeEventListener('ended', handleEnded);
     };
-  }, [onEnded, isPlaying]);
+  }, [onEnded, isPlaying, onPlaybackStart, track.id, track.playbackKey]);
 
   // Smooth position updates for lockscreen notification (Android/iOS)
   useEffect(() => {
@@ -386,28 +394,32 @@ export const MusicPlayer = ({ track, onNext, onPrevious, onEnded, autoPlay = fal
   const progressPercentage = track.duration ? (currentTime / track.duration) * 100 : 0;
 
   return (
-    <div className="music-player-surface bg-card/95 backdrop-blur-md border-t border-white/10 p-4">
+    <div className="music-player-surface">
       <audio ref={audioRef} />
-      
-      <div className="flex items-center justify-between max-w-screen-xl mx-auto">
-        {/* Track Info */}
-        <div className="flex items-center space-x-4 min-w-0 flex-1">
-          <div className="min-w-0">
-            <h4 className="font-medium truncate text-white">{track.title}</h4>
-            <p className="text-sm text-muted-foreground truncate">
-              {track.artist || 'TKPlaylist'}
-            </p>
-          </div>
-        </div>
 
-        {/* Player Controls */}
-        <div className="flex flex-col items-center space-y-2 flex-1 max-w-md">
-          <div className="flex items-center space-x-4">
+      <div className="player-layout">
+        <div className="player-main-row">
+          <div className="player-identity">
+            <div className="player-artwork" aria-hidden="true">
+              <span className={`vinyl-disc ${isPlaying ? 'is-spinning' : ''}`} />
+              <TrackThumbnail track={track} className="player-cover" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h4 className="truncate text-sm font-semibold text-foreground">{track.title}</h4>
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                {track.artist || 'TKPlaylist'}{playlistName ? ` • ${playlistName}` : ''}
+              </p>
+            </div>
+          </div>
+
+          <div className="player-controls" aria-label="Playback controls">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsShuffled(!isShuffled)}
-              className={`transition-colors ${isShuffled ? 'text-primary' : 'text-muted-foreground hover:text-white'}`}
+              aria-label="Shuffle"
+              aria-pressed={isShuffled}
+              className={`player-secondary-control ${isShuffled ? 'text-primary' : 'text-muted-foreground'}`}
             >
               <Shuffle className="h-4 w-4" />
             </Button>
@@ -418,22 +430,18 @@ export const MusicPlayer = ({ track, onNext, onPrevious, onEnded, autoPlay = fal
               onClick={onPrevious}
               aria-label="Previous track"
               disabled={!onPrevious}
-              className="text-muted-foreground hover:text-white"
+              className="player-skip-control"
             >
-              <SkipBack className="h-5 w-5" />
+              <SkipBack className="h-5 w-5 fill-current" />
             </Button>
 
             <Button
               onClick={togglePlayPause}
               aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="w-8 h-8 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground hover:scale-105 transition-all"
+              className="player-play-button"
               size="icon"
             >
-              {isPlaying ? (
-                <Pause className="h-4 w-4" />
-              ) : (
-                <Play className="h-4 w-4 ml-0.5" />
-              )}
+              {isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}
             </Button>
 
             <Button
@@ -442,47 +450,37 @@ export const MusicPlayer = ({ track, onNext, onPrevious, onEnded, autoPlay = fal
               onClick={onNext}
               aria-label="Next track"
               disabled={!onNext}
-              className="text-muted-foreground hover:text-white"
+              className="player-skip-control"
             >
-              <SkipForward className="h-5 w-5" />
+              <SkipForward className="h-5 w-5 fill-current" />
             </Button>
 
             <Button
               variant="ghost"
               size="icon"
               onClick={toggleRepeat}
-              className={`transition-colors ${repeatMode !== 'off' ? 'text-primary' : 'text-muted-foreground hover:text-white'}`}
+              aria-label={`Repeat ${repeatMode}`}
+              aria-pressed={repeatMode !== 'off'}
+              className={`player-secondary-control ${repeatMode !== 'off' ? 'text-primary' : 'text-muted-foreground'}`}
             >
               {getRepeatIcon()}
-              {repeatMode === 'one' && (
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full" />
-              )}
+              {repeatMode === 'one' && <span className="player-repeat-dot" />}
             </Button>
-          </div>
-
-          {/* Progress Bar */}
-          <div className="flex items-center space-x-2 w-full">
-            <span className="text-xs text-muted-foreground min-w-10">
-              {formatTime(currentTime)}
-            </span>
-            <div className="flex-1">
-              <Slider
-                value={[progressPercentage]}
-                onValueChange={handleSeek}
-                max={100}
-                step={0.1}
-                className="w-full"
-              />
-            </div>
-            <span className="text-xs text-muted-foreground min-w-10">
-              {formatTime(track.duration)}
-            </span>
           </div>
         </div>
 
-        {/* Right spacer to keep controls centered */}
-        <div className="flex-1" />
-
+        <div className="player-progress-row">
+          <span className="player-time">{formatTime(currentTime)}</span>
+          <Slider
+            value={[progressPercentage]}
+            onValueChange={handleSeek}
+            max={100}
+            step={0.1}
+            className="player-progress-slider"
+            aria-label="Playback position"
+          />
+          <span className="player-time player-time--end">{formatTime(track.duration)}</span>
+        </div>
       </div>
     </div>
   );

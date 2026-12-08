@@ -1,4 +1,4 @@
-import { Headphones, Download, Info, Trash2, RefreshCw, HardDrive, Music, FileMusic, User as UserIcon, LogOut, Crown, RotateCcw, Clock } from "lucide-react";
+import { Headphones, Download, Info, Trash2, RefreshCw, HardDrive, Music, FileMusic, User as UserIcon, LogOut, Crown, RotateCcw, Clock, Check, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SubscriptionLegal from "@/components/SubscriptionLegal";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,6 +22,7 @@ import { Capacitor } from "@capacitor/core";
 import { syncUserProfile, type UserProfile } from "@/lib/cloudSync";
 import { revenueCatService } from "@/lib/revenueCat";
 import type { DisplayMode } from '@/hooks/useDisplayMode';
+import { ACCENT_THEMES, type AccentTheme } from '@/hooks/useAccentTheme';
 import { videoStorage } from '@/lib/videoStorage';
 import { signInWithNativeGoogle } from '@/lib/nativeGoogleAuth';
 
@@ -30,6 +31,9 @@ interface SettingsTabProps {
   displayMode: DisplayMode;
   onDisplayModeChange: (mode: DisplayMode) => Promise<void>;
   displayModeReady: boolean;
+  accentTheme: AccentTheme;
+  onAccentThemeChange: (theme: AccentTheme) => Promise<void>;
+  accentThemeReady: boolean;
   onClearAllData: () => void;
   onClearMusicFiles?: () => void;
   tracks: Track[];
@@ -47,6 +51,9 @@ export const SettingsTab = ({
   displayMode,
   onDisplayModeChange,
   displayModeReady,
+  accentTheme,
+  onAccentThemeChange,
+  accentThemeReady,
   onClearAllData,
   onClearMusicFiles,
   tracks,
@@ -372,6 +379,32 @@ export const SettingsTab = ({
           <Button variant={displayMode === 'classic' ? 'default' : 'outline'} aria-pressed={displayMode === 'classic'} disabled={!displayModeReady} onClick={() => void onDisplayModeChange('classic')}>Classic</Button>
           <Button variant={displayMode === 'glass' ? 'default' : 'outline'} aria-pressed={displayMode === 'glass'} disabled={!displayModeReady} onClick={() => void onDisplayModeChange('glass')}>Glass + video</Button>
           <Button variant={displayMode === 'glass-plain' ? 'default' : 'outline'} aria-pressed={displayMode === 'glass-plain'} disabled={!displayModeReady} onClick={() => void onDisplayModeChange('glass-plain')}>Glass</Button>
+        </div>
+      </section>
+
+      <section aria-labelledby="accent-color-heading" className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Palette className="h-5 w-5 text-primary" aria-hidden="true" />
+          <div>
+            <h2 id="accent-color-heading" className="text-lg font-semibold">Accent color</h2>
+            <p className="text-xs text-muted-foreground">Choose your player highlights</p>
+          </div>
+        </div>
+        <div className="accent-color-grid" role="group" aria-label="Accent color">
+          {ACCENT_THEMES.map(theme => <button
+            key={theme.id}
+            type="button"
+            className={`accent-choice accent-choice--${theme.id}`}
+            aria-label={`${theme.label} accent`}
+            aria-pressed={accentTheme === theme.id}
+            disabled={!accentThemeReady}
+            onClick={() => void onAccentThemeChange(theme.id)}
+          >
+            <span className="accent-swatch" aria-hidden="true">
+              {accentTheme === theme.id && <Check className="h-4 w-4" />}
+            </span>
+            <span>{theme.label}</span>
+          </button>)}
         </div>
       </section>
 

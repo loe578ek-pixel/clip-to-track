@@ -48,22 +48,23 @@ export const PlaylistSortableTrackItem = ({
     transform: CSS.Transform.toString(transform),
     transition,
     zIndex: isDragging ? 50 : 'auto',
+    touchAction: manageMode ? 'pan-y' : 'auto',
   };
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      {...(manageMode ? attributes : {})}
+      {...(manageMode ? { ...attributes, ...listeners } : {})}
       className={`group relative flex items-center gap-2 px-2 py-2 my-0.5 rounded-xl transition-all duration-200
         hover:bg-white/[0.04]
         ${isDragging ? 'opacity-60 shadow-2xl bg-white/[0.06] scale-[1.01]' : ''}
-        ${manageMode ? 'bg-white/[0.03] ring-1 ring-primary/20' : ''}
+        ${manageMode ? 'cursor-grab active:cursor-grabbing bg-white/[0.03] ring-1 ring-primary/20' : ''}
       `}
     >
       {manageMode ? (
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div {...listeners} aria-label="Drag to reorder" className="flex-shrink-0 text-primary touch-none cursor-grab active:cursor-grabbing p-2 -m-2 rounded-lg">
+          <div aria-hidden="true" className="flex-shrink-0 text-primary p-2 -m-2 rounded-lg">
             <GripVertical className="h-5 w-5" />
           </div>
           <TrackThumbnail track={track} className="h-9 w-9" />

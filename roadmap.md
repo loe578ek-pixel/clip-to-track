@@ -25,3 +25,6 @@
 - [x] Add remembered blue, pink, purple, red and orange accent choices below Display mode.
 - [x] Add four persistent most-played track cards between the five playlists and Liked Music, then verify the updated Home and Settings layouts.
 - [ ] Physical iPhone/Android check of the refreshed player, accent persistence and most-played ranking (requires the user's new native builds and devices).
+- [x] Keep the final Manage Playlist tracks visible above the player and allow dragging from the whole track row.
+- [x] Replace the startup screen with a pure-black TKPlaylist logo screen.
+- [x] Confirm the delayed lock-screen resume code remains intact and report Android setup requirements plus NowPlayingPlugin.swift change status.

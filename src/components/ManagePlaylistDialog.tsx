@@ -7,6 +7,7 @@ import {
   closestCenter,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   DragEndEvent,
@@ -47,7 +48,10 @@ export const ManagePlaylistDialog = ({
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
-      activationConstraint: { delay: 120, tolerance: 6 },
+      activationConstraint: { distance: 6 },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 8 },
     }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
@@ -77,7 +81,7 @@ export const ManagePlaylistDialog = ({
       className="fixed inset-0 z-50 bg-background flex flex-col"
       style={{
         paddingTop: "calc(env(safe-area-inset-top) + 16px)",
-        paddingBottom: "calc(env(safe-area-inset-bottom) + 6rem)",
+        paddingBottom: "calc(env(safe-area-inset-bottom) + 11rem)",
       }}
     >
       <div className="px-3 pb-3 shrink-0 border-b border-white/[0.06]">
@@ -91,13 +95,13 @@ export const ManagePlaylistDialog = ({
           <div className="min-w-0">
             <h1 className="text-xl font-bold truncate">{playlist.name}</h1>
             <p className="text-xs text-muted-foreground">
-              {playlistTracks.length} songs • {formatTime(totalDuration)} • Drag ⋮⋮ to reorder
+              {playlistTracks.length} songs • {formatTime(totalDuration)} • Hold a song to reorder
             </p>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 pt-2 pb-4" style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}>
+      <div className="manage-playlist-list flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 pt-2 pb-4 no-scrollbar" style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}>
         {playlistTracks.length > 0 ? (
           <DndContext
             sensors={sensors}

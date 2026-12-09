@@ -398,6 +398,15 @@ button:active:not(:disabled) { transform: scale(0.95); }
   border: 1px solid hsl(var(--google-button-border));
 }
 
+.app-loading-screen {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: hsl(var(--background));
+}
+
 /* Remembered accent themes: Classic keeps its OLED surface, only highlights change. */
 html[data-accent="pink"] {
   --primary: 331 76% 44%;

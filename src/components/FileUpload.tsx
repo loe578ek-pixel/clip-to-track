@@ -9,6 +9,9 @@ import { Progress } from "@/components/ui/progress";
 import { extractAudioFromVideo } from "@/lib/audioProcessor";
 import { Track } from "@/pages/Index";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Link2 } from "lucide-react";
+import { downloadTikTok, extractTikTokLink, resolveTikTok } from "@/lib/tiktokImport";
 import { normalizeNativeFilePath, reportImportDiagnostic, runImportStage, subscribeImportDiagnostics } from '@/lib/importDiagnostics';
 
 const isNative = Capacitor.isNativePlatform();
@@ -54,7 +57,7 @@ export const FileUpload = ({ onTrackExtracted, isProcessing, setIsProcessing }: 
     setDiagnostics(previous => [...previous.slice(-4), message]);
   }), []);
 
-  const processQueue = async (files: File[], nativeSourcePath?: string) => {
+  const processQueue = async (files: File[], nativeSourcePath?: string, identity?: { title?: string; artist?: string }) => {
     if (files.length === 0) return;
     setIsProcessing(true);
     setQueueTotal(files.length);
@@ -66,7 +69,7 @@ export const FileUpload = ({ onTrackExtracted, isProcessing, setIsProcessing }: 
       setProgress(0);
       try {
         const track = await extractAudioFromVideo(file, (p) => setProgress(p), nativeSourcePath);
-        onTrackExtracted(track);
+        onTrackExtracted(identity ? { ...track, title: identity.title || track.title, artist: identity.artist || track.artist } : track);
       } catch (error) {
         console.error('Error processing video:', file.name, error);
         toast.error(reportImportDiagnostic(error), { duration: 15000 });
@@ -120,6 +123,37 @@ export const FileUpload = ({ onTrackExtracted, isProcessing, setIsProcessing }: 
     }
   };
 
+  const [link, setLink] = useState("");
+  const importFromLink = async () => {
+    if (isProcessing) return;
+    const tiktokLink = extractTikTokLink(link);
+    if (!tiktokLink) { toast.error("Paste a TikTok video link"); return; }
+    setDiagnostics([]);
+    setIsProcessing(true);
+    setCurrentFileName("TikTok link");
+    try {
+      const video = await runImportStage('TikTok lookup', () => resolveTikTok(tiktokLink));
+      const downloaded = await runImportStage('TikTok download', () => downloadTikTok(video));
+      let file = downloaded.file;
+      if (!file && downloaded.nativePath) {
+        const nativePath = normalizeNativeFilePath(downloaded.nativePath);
+        file = await runImportStage('Reading video for audio extraction', async () => {
+          const { data } = await Filesystem.readFile({ path: nativePath });
+          const base64 = typeof data === 'string' ? data : await blobToBase64(data);
+          return new File([base64ToBlob(base64, 'video/mp4')], 'tiktok.mp4', { type: 'video/mp4' });
+        });
+      }
+      if (!file) throw new Error('No video was downloaded');
+      await processQueue([file], downloaded.nativePath, { title: video.title, artist: video.artist });
+      setLink("");
+    } catch (error) {
+      console.error('TikTok link import error:', error);
+      toast.error(reportImportDiagnostic(error), { duration: 15000 });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles && acceptedFiles.length > 0) {
       setDiagnostics([]);
@@ -148,6 +182,23 @@ export const FileUpload = ({ onTrackExtracted, isProcessing, setIsProcessing }: 
           {diagnostics.map((message, index) => <p key={index} className="whitespace-pre-wrap break-words">{message}</p>)}
         </div>
       )}
+      <form
+        className="mb-4 flex gap-2"
+        onSubmit={(e) => { e.preventDefault(); importFromLink(); }}
+      >
+        <Input
+          aria-label="TikTok link"
+          placeholder="Paste a TikTok link"
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+          disabled={isProcessing}
+          className="rounded-full"
+        />
+        <Button type="submit" disabled={isProcessing || !link.trim()} className="rounded-full shrink-0">
+          <Link2 className="mr-1.5 h-4 w-4" />
+          Import
+        </Button>
+      </form>
       <div
         {...rootProps}
         className={`

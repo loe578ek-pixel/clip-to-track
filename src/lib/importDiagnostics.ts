@@ -1,4 +1,4 @@
-export type ImportStage = 'File selection' | 'Native video copy' | 'Video storage' | 'Reading video for audio extraction' | 'Audio decoding' | 'Audio encoding' | 'Audio saving' | 'Thumbnail generation';
+export type ImportStage = 'File selection' | 'TikTok lookup' | 'TikTok download' | 'Native video copy' | 'Video storage' | 'Reading video for audio extraction' | 'Audio decoding' | 'Audio encoding' | 'Audio saving' | 'Thumbnail generation';
 
 const EVENT = 'tkplaylist-import-diagnostic';
 

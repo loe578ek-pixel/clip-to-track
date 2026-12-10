@@ -11,3 +11,4 @@
 - Import identity reads optional embedded tags with music-metadata using the already loaded video buffer; trackIdentity resolves fallbacks and persisted artist flows to app/native media displays, so missing tags never block imports or trigger network lookups.
 - Premium flags on profiles are server-written only: sync-premium verifies RevenueCat for the signed-in account and a trigger blocks client changes, preventing self-granted access.
 - Track list thumbnails reuse the lock-screen artwork cache and capture visible rows sequentially, avoiding parallel video decoders on phones.
+- TikTok link import goes through the tiktok-import function (free tikwm resolver, CDN proxy restricted to TikTok media hosts); native downloads go straight to a cache file and then reuse the normal file import path.

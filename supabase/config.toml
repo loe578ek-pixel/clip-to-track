@@ -1,1 +1,3 @@
 project_id = "bveunrzlfoinerjkzqzh"
+[functions.tiktok-import]
+verify_jwt = false

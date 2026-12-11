@@ -28,3 +28,5 @@
 - [x] Keep the final Manage Playlist tracks visible above the player and allow dragging from the whole track row.
 - [x] Replace the startup screen with a pure-black TKPlaylist logo screen.
 - [x] Confirm the delayed lock-screen resume code remains intact and report Android setup requirements plus NowPlayingPlugin.swift change status.
+- [ ] Finish native Google sign-in and Capacitor 7 Android setup using the saved public Google Web client ID, without changing Cloud auth settings or iOS native files.
+- [ ] Verify Android lock-screen controls and background audio paths, then run available build/tests; physical Apple and Google device validation remains required.

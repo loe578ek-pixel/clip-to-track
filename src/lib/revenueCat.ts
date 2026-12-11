@@ -1,7 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 
 // RevenueCat configuration
-const REVENUECAT_API_KEY_ANDROID = "goog_UWpcVvaefmTIvDIYMrjNIUOZmZI";
+const REVENUECAT_ANDROID_API_KEY = "goog_UWpcVvaefmTIvDIYMrjNIUOZmZI";
 const REVENUECAT_API_KEY_IOS = "appl_lLFESGcyVZxjVMnMhvBOToYlVhF";
 const ENTITLEMENT_ID = "premium";
 
@@ -41,7 +41,7 @@ class RevenueCatService {
         this.Purchases = Purchases;
 
         const platform = Capacitor.getPlatform();
-        const apiKey = platform === "ios" ? REVENUECAT_API_KEY_IOS : REVENUECAT_API_KEY_ANDROID;
+        const apiKey = platform === "ios" ? REVENUECAT_API_KEY_IOS : REVENUECAT_ANDROID_API_KEY;
 
         await Purchases.configure({ apiKey });
         this.initialized = true;

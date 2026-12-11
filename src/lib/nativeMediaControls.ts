@@ -221,10 +221,13 @@ class NativeMediaControlsService {
 
     this.isPlaying = isPlaying;
 
+    // Keep the WebView media session synchronized on both mobile platforms.
+    // Android uses it alongside the native foreground media notification.
+    mediaSession.updatePlaybackState(isPlaying, currentTime);
+
     if (this.platform === 'ios') {
       // The WebView also publishes lockscreen state; keep it in step so iOS
       // shows the right position and keeps previous/next enabled.
-      mediaSession.updatePlaybackState(isPlaying, currentTime);
       try {
         await NowPlayingNative.updatePlayback({ elapsed: currentTime, isPlaying });
       } catch (error) {

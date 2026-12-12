@@ -18,7 +18,7 @@
 - [ ] Physical iPhone check of the new cut on fresh imports (requires user's new native build).
 
 - [x] Add shared lazy thumbnails to every music list without parallel video decoding.
-- [ ] Native Google sign-in code is ready; blocked on the user-supplied Google Web/iOS client IDs and iOS URL scheme.
+- [ ] Native Google sign-in uses the saved Web client ID; iPhone remains blocked on the user-supplied iOS client ID and iOS URL scheme.
 - [x] Secure cross-platform Premium against the verified account and RevenueCat expiration.
 - [x] Improve iOS delayed lock-screen resume and document device validation limitations.
 - [x] Refresh the in-app player with Spotify-inspired artwork, vinyl detail and clearer controls on iPhone and Android.
@@ -28,5 +28,5 @@
 - [x] Keep the final Manage Playlist tracks visible above the player and allow dragging from the whole track row.
 - [x] Replace the startup screen with a pure-black TKPlaylist logo screen.
 - [x] Confirm the delayed lock-screen resume code remains intact and report Android setup requirements plus NowPlayingPlugin.swift change status.
-- [ ] Finish native Google sign-in and Capacitor 7 Android setup using the saved public Google Web client ID, without changing Cloud auth settings or iOS native files.
-- [ ] Verify Android lock-screen controls and background audio paths, then run available build/tests; physical Apple and Google device validation remains required.
+- [x] Finish native Google sign-in and Capacitor 7 Android setup using the saved public Google Web client ID, without changing Cloud auth settings or iOS native files.
+- [x] Verify Android lock-screen controls and background audio paths, then run available build/tests; physical Apple and Google device validation remains required.

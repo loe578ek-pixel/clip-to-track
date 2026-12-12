@@ -32,6 +32,7 @@ class NativeMediaControlsService {
   private platform: 'ios' | 'android' | 'web' = 'web';
   private listenersSet = false;
   private initialized = false;
+  private androidNotificationPermissionRequested = false;
   private lastHandledRemoteEventId: number | null = null;
 
   constructor() {
@@ -136,6 +137,24 @@ class NativeMediaControlsService {
     }
   }
 
+  private async ensureAndroidNotificationPermission() {
+    if (this.platform !== 'android' || this.androidNotificationPermissionRequested) return;
+    this.androidNotificationPermissionRequested = true;
+    try {
+      const { LocalNotifications } = await import('@capacitor/local-notifications');
+      let permission = await LocalNotifications.checkPermissions();
+      if (permission.display === 'prompt') {
+        permission = await LocalNotifications.requestPermissions();
+      }
+      if (permission.display !== 'granted') {
+        console.warn('⚠️ Android notification permission not granted; audio playback will continue');
+      }
+    } catch (error) {
+      // Notification permission must never prevent the audio itself from playing.
+      console.warn('⚠️ Android notification permission check skipped:', error);
+    }
+  }
+
   async updateTrack(track: NativeMediaTrack, playlistName?: string) {
     if (!this.isNative) return;
     await this.ensureInitialized();
@@ -163,6 +182,7 @@ class NativeMediaControlsService {
 
     // Android via capacitor-music-controls-plugin-v3
     try {
+      await this.ensureAndroidNotificationPermission();
       const cover = track.artwork || `${window.location.origin}/app-icon.png`;
       await MusicControls.create({
         track: track.title,

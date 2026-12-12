@@ -12,3 +12,5 @@
 - Premium flags on profiles are server-written only: sync-premium verifies RevenueCat for the signed-in account and a trigger blocks client changes, preventing self-granted access.
 - Track list thumbnails reuse the lock-screen artwork cache and capture visible rows sequentially, avoiding parallel video decoders on phones.
 - TikTok link import goes through the tiktok-import function (free tikwm resolver, CDN proxy restricted to TikTok media hosts); native downloads go straight to a cache file and then reuse the normal file import path.
+- Native Google sign-in loads public OAuth client IDs through google-auth-config when build variables are absent, uses only the native plugin on Capacitor, sends Google the nonce digest and auth the raw nonce; browser OAuth remains web-only.
+- Android media controls synchronize navigator.mediaSession with the free MusicControls foreground notification, while the official LocalNotifications plugin requests display permission without blocking audio when denied; native dependencies remain on Capacitor 7.

@@ -80,7 +80,7 @@ In the generated `android/app/src/main/AndroidManifest.xml`, keep these permissi
 <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
 ```
 
-On Android 13 or newer, allow notifications when Android requests permission. The media service supplied by the plugin must remain in the merged manifest. Do not enable battery restrictions that stop TKPlaylist's media service while audio is playing.
+On Android 13 or newer, the app asks for notification permission when the first track is prepared. Allow notifications to see the lock-screen controls; refusing does not block audio playback. The media service supplied by the plugin must remain in the merged manifest. Do not enable battery restrictions that stop TKPlaylist's media service while audio is playing.
 
 For a missing small notification icon, create `android/app/src/main/res/drawable/notification.xml` as a simple white vector icon; the existing media code refers to the resource name `notification`.
 

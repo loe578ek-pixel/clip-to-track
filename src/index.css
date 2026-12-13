@@ -166,6 +166,7 @@ html[data-display-mode="glass"] .glass-tab-header {
   border-radius: var(--glass-radius);
   padding: 0.75rem 1rem;
   border: 1px solid hsl(var(--glass-border) / 0.3);
+  background-color: hsl(var(--glass-surface) / 0.55);
 }
 html[data-display-mode="glass"] .soundwave-card [class*="bg-secondary/"],
 html[data-display-mode="glass"] .soundwave-card [class*="bg-card/"],

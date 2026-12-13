@@ -182,27 +182,36 @@ export const FileUpload = ({ onTrackExtracted, isProcessing, setIsProcessing }: 
           {diagnostics.map((message, index) => <p key={index} className="whitespace-pre-wrap break-words">{message}</p>)}
         </div>
       )}
-      <form
-        className="mb-4 flex gap-2"
-        onSubmit={(e) => { e.preventDefault(); importFromLink(); }}
+      <div
+        className="mb-4 rounded-2xl border border-white/10 bg-secondary/25 p-3"
+        style={{ scrollMarginTop: 'calc(env(safe-area-inset-top) + 6rem)' }}
       >
-        <Input
-          aria-label="TikTok link"
-          placeholder="Paste a TikTok link"
-          value={link}
-          onChange={(e) => setLink(e.target.value)}
-          disabled={isProcessing}
-          className="rounded-full"
-        />
-        <Button type="submit" disabled={isProcessing || !link.trim()} className="rounded-full shrink-0">
-          <Link2 className="mr-1.5 h-4 w-4" />
-          Import
-        </Button>
-      </form>
+        <p className="px-1 pb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          Add from TikTok
+        </p>
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => { e.preventDefault(); importFromLink(); }}
+        >
+          <Input
+            aria-label="TikTok link"
+            placeholder="Paste a TikTok link"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            disabled={isProcessing}
+            className="rounded-full bg-background"
+            onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })}
+          />
+          <Button type="submit" disabled={isProcessing || !link.trim()} className="rounded-full shrink-0">
+            <Link2 className="mr-1.5 h-4 w-4" />
+            Import
+          </Button>
+        </form>
+      </div>
       <div
         {...rootProps}
         className={`
-          relative overflow-hidden rounded-2xl p-10 text-center cursor-pointer
+          relative overflow-hidden rounded-2xl p-6 sm:p-10 text-center cursor-pointer
           transition-all duration-300
           bg-gradient-to-br from-primary/10 via-card to-card
           border border-white/[0.06]

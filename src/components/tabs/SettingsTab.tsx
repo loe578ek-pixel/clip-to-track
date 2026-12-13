@@ -368,21 +368,21 @@ export const SettingsTab = ({
     paddingBottom: '6rem'
   }}>
       {/* Header */}
-      <div className="glass-tab-header sticky bg-background/80 backdrop-blur-md z-10 pb-4" style={{ top: 'calc(env(safe-area-inset-top) + 4px)' }}>
-        <h1 className="text-3xl font-bold mb-2">Settings</h1>
-        <p className="text-muted-foreground">Customize your music experience</p>
+      <div className="glass-tab-header sticky bg-background backdrop-blur-md z-10 pb-4" style={{ top: 'calc(env(safe-area-inset-top) + 4px)' }}>
+        <h1 className="text-2xl font-bold mb-1">Settings</h1>
+        <p className="text-sm text-muted-foreground">Customize your music experience</p>
       </div>
 
-      <section aria-labelledby="display-mode-heading" className="space-y-3">
+      <section aria-labelledby="display-mode-heading" className="soundwave-card space-y-3 p-4">
         <h2 id="display-mode-heading" className="text-lg font-semibold">Display mode</h2>
         <div className="grid grid-cols-3 gap-2" role="group" aria-label="Display mode">
-          <Button variant={displayMode === 'classic' ? 'default' : 'outline'} aria-pressed={displayMode === 'classic'} disabled={!displayModeReady} onClick={() => void onDisplayModeChange('classic')}>Classic</Button>
-          <Button variant={displayMode === 'glass' ? 'default' : 'outline'} aria-pressed={displayMode === 'glass'} disabled={!displayModeReady} onClick={() => void onDisplayModeChange('glass')}>Glass + video</Button>
-          <Button variant={displayMode === 'glass-plain' ? 'default' : 'outline'} aria-pressed={displayMode === 'glass-plain'} disabled={!displayModeReady} onClick={() => void onDisplayModeChange('glass-plain')}>Glass</Button>
+          <Button variant={displayMode === 'classic' ? 'default' : 'outline'} aria-pressed={displayMode === 'classic'} disabled={!displayModeReady} onClick={() => void onDisplayModeChange('classic')} className="h-auto whitespace-normal px-2 py-3 text-sm">Classic</Button>
+          <Button variant={displayMode === 'glass' ? 'default' : 'outline'} aria-pressed={displayMode === 'glass'} disabled={!displayModeReady} onClick={() => void onDisplayModeChange('glass')} className="h-auto whitespace-normal px-2 py-3 text-sm">Glass + video</Button>
+          <Button variant={displayMode === 'glass-plain' ? 'default' : 'outline'} aria-pressed={displayMode === 'glass-plain'} disabled={!displayModeReady} onClick={() => void onDisplayModeChange('glass-plain')} className="h-auto whitespace-normal px-2 py-3 text-sm">Glass</Button>
         </div>
       </section>
 
-      <section aria-labelledby="accent-color-heading" className="space-y-3">
+      <section aria-labelledby="accent-color-heading" className="soundwave-card space-y-3 p-4">
         <div className="flex items-center gap-2">
           <Palette className="h-5 w-5 text-primary" aria-hidden="true" />
           <div>

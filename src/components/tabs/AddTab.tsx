@@ -52,17 +52,15 @@ export const AddTab = ({
       {/* Header */}
       <div className="glass-tab-header sticky bg-background backdrop-blur-md z-10 pb-4" style={{ top: 'calc(env(safe-area-inset-top) + 4px)' }}>
         <h1 className="text-2xl font-bold mb-1">Add Music</h1>
-        <p className="text-sm text-muted-foreground">Upload video files to extract audio</p>
+        <p className="text-sm text-muted-foreground">Turn a TikTok or a video into a song</p>
       </div>
 
       {/* Upload Section */}
-      <div className="soundwave-card p-6">
-        <FileUpload
-          onTrackExtracted={onTrackExtracted}
-          isProcessing={isProcessing}
-          setIsProcessing={setIsProcessing}
-        />
-      </div>
+      <FileUpload
+        onTrackExtracted={onTrackExtracted}
+        isProcessing={isProcessing}
+        setIsProcessing={setIsProcessing}
+      />
 
       {/* History Section */}
       <div className="space-y-4">

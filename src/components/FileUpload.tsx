@@ -182,98 +182,74 @@ export const FileUpload = ({ onTrackExtracted, isProcessing, setIsProcessing }: 
           {diagnostics.map((message, index) => <p key={index} className="whitespace-pre-wrap break-words">{message}</p>)}
         </div>
       )}
-      <div
-        className="mb-4 rounded-2xl border border-white/10 bg-secondary/25 p-3"
-        style={{ scrollMarginTop: 'calc(env(safe-area-inset-top) + 6rem)' }}
-      >
-        <p className="px-1 pb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          Add from TikTok
-        </p>
-        <form
-          className="flex gap-2"
-          onSubmit={(e) => { e.preventDefault(); importFromLink(); }}
+      <div className="space-y-3">
+        <section
+          className="import-option"
+          aria-labelledby="import-link-heading"
+          style={{ scrollMarginTop: 'calc(env(safe-area-inset-top) + 6rem)' }}
         >
-          <Input
-            aria-label="TikTok link"
-            placeholder="Paste a TikTok link"
-            value={link}
-            onChange={(e) => setLink(e.target.value)}
-            disabled={isProcessing}
-            className="rounded-full bg-background"
-            onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })}
-          />
-          <Button type="submit" disabled={isProcessing || !link.trim()} className="rounded-full shrink-0">
-            <Link2 className="mr-1.5 h-4 w-4" />
-            Import
-          </Button>
-        </form>
-      </div>
-      <div
-        {...rootProps}
-        className={`
-          relative overflow-hidden rounded-2xl p-6 sm:p-10 text-center cursor-pointer
-          transition-all duration-300
-          bg-gradient-to-br from-primary/10 via-card to-card
-          border border-white/[0.06]
-          shadow-[inset_0_1px_0_0_hsl(var(--primary)/0.08)]
-          hover:border-primary/40 hover:shadow-[0_8px_30px_-10px_hsl(var(--primary)/0.4)]
-          ${isDragActive ? 'border-primary/60 bg-primary/10 scale-[1.01]' : ''}
-          ${isProcessing ? 'cursor-not-allowed opacity-60' : ''}
-        `}
-      >
-        {/* Decorative glow */}
-        <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-primary/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-10 w-40 h-40 rounded-full bg-primary/10 blur-3xl" />
-        {!isNative && <input {...getInputProps()} />}
-        
-        <div className="flex flex-col items-center space-y-4">
+          <div className="import-option-head">
+            <span className="import-option-icon" aria-hidden="true"><Link2 className="h-4 w-4" /></span>
+            <div className="min-w-0">
+              <h3 id="import-link-heading" className="text-sm font-semibold leading-tight">From a TikTok link</h3>
+              <p className="truncate text-xs text-muted-foreground">Paste the link of a public video</p>
+            </div>
+          </div>
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => { e.preventDefault(); importFromLink(); }}
+          >
+            <Input
+              aria-label="TikTok link"
+              placeholder="Paste a TikTok link"
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              disabled={isProcessing}
+              className="import-option-field"
+              onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })}
+            />
+            <Button type="submit" disabled={isProcessing || !link.trim()} className="import-option-action">
+              Import
+            </Button>
+          </form>
+        </section>
+
+        <section
+          {...rootProps}
+          aria-labelledby="import-file-heading"
+          className={`import-option cursor-pointer ${isDragActive ? 'is-drag-active' : ''} ${isProcessing ? 'cursor-not-allowed' : ''}`}
+        >
+          {!isNative && <input {...getInputProps()} />}
+          <div className="import-option-head">
+            <span className="import-option-icon" aria-hidden="true"><Film className="h-4 w-4" /></span>
+            <div className="min-w-0">
+              <h3 id="import-file-heading" className="text-sm font-semibold leading-tight">
+                {isDragActive ? 'Drop your video here' : 'From your gallery'}
+              </h3>
+              <p className="truncate text-xs text-muted-foreground">MP4 · MOV · MKV · WEBM · AVI · M4V</p>
+            </div>
+          </div>
           {isProcessing ? (
-            <>
-              <div className="relative">
-                <Loader2 className="h-16 w-16 text-primary animate-spin" />
-                <div className="absolute inset-0 bg-gradient-primary rounded-full opacity-20 animate-pulse" />
+            <div className="flex items-center gap-3" role="status">
+              <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <p className="truncate text-sm font-medium">Processing {currentFileName}</p>
+                <Progress value={progress} className="h-1.5 w-full" />
               </div>
-              <div className="space-y-2 w-full max-w-sm">
-                <p className="text-lg font-medium truncate">Processing {currentFileName}</p>
-                <Progress value={progress} className="w-full" />
-                <p className="text-sm text-muted-foreground">
-                  {Math.round(progress)}% complete{queueTotal > 1 ? ` • ${queueIndex}/${queueTotal}` : ''}
-                </p>
-              </div>
-            </>
+              <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                {Math.round(progress)}%{queueTotal > 1 ? ` · ${queueIndex}/${queueTotal}` : ''}
+              </p>
+            </div>
           ) : (
-            <>
-              <div className="relative">
-                <div className="p-5 bg-gradient-to-br from-primary to-primary/60 rounded-2xl shadow-[0_10px_40px_-10px_hsl(var(--primary)/0.6)]">
-                  <Film className="h-10 w-10 text-primary-foreground" />
-                </div>
-                <div className="absolute -top-1.5 -right-1.5 p-1.5 bg-card rounded-full border border-primary/40">
-                  <Upload className="h-3.5 w-3.5 text-primary" />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <h3 className="text-xl font-semibold tracking-tight">
-                  {isDragActive ? "Drop your video here" : "Add a video"}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Drag & drop or pick a file to extract the audio
-                </p>
-                <p className="text-[11px] text-muted-foreground/70 uppercase tracking-wider pt-1">
-                  MP4 · MOV · MKV · WEBM · AVI · M4V
-                </p>
-              </div>
-
-              <Button
-                size="lg"
-                className="mt-2 rounded-full px-6 bg-primary hover:bg-primary/90 text-primary-foreground shadow-[0_6px_20px_-6px_hsl(var(--primary)/0.6)]"
-              >
-                <Upload className="mr-2 h-4 w-4" />
-                Choose File
+            <div className="flex gap-2">
+              <span className="import-option-field import-option-field--static">Choose a video</span>
+              <Button type="button" className="import-option-action">
+                <Upload className="mr-1.5 h-4 w-4" />
+                Browse
               </Button>
-            </>
+            </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

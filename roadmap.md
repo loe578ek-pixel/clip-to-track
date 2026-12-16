@@ -30,3 +30,4 @@
 - [x] Confirm the delayed lock-screen resume code remains intact and report Android setup requirements plus NowPlayingPlugin.swift change status.
 - [x] Finish native Google sign-in and Capacitor 7 Android setup using the saved public Google Web client ID, without changing Cloud auth settings or iOS native files.
 - [x] Verify Android lock-screen controls and background audio paths, then run available build/tests; physical Apple and Google device validation remains required.
+- [ ] Clean up Glass mode (overlaps, softer surfaces), make the link and gallery import cards match, and refine the playback bar without removing any control.

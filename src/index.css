@@ -163,13 +163,13 @@ html[data-display-mode="glass"] button:is([class~="w-8"], [class~="h-8"], [class
 html[data-display-mode="glass"] button:active { transform: scale(0.97); }
 html[data-display-mode="glass"] button:focus-visible { outline: 2px solid hsl(var(--glass-accent)); outline-offset: 3px; }
 html[data-display-mode="glass"] .clear-view-button { border-radius: 50%; }
-html[data-display-mode="glass"] button[aria-pressed="true"],
-html[data-display-mode="glass"] .nav-button.active { border-color: hsl(var(--glass-accent) / 0.45); background-color: hsl(var(--glass-accent) / 0.16); color: hsl(var(--glass-text)); }
+html[data-display-mode="glass"] button[aria-pressed="true"] { border-color: hsl(var(--glass-accent) / 0.45); background-color: hsl(var(--glass-accent) / 0.16); color: hsl(var(--glass-text)); }
 html[data-display-mode="glass"] button[aria-label="Play"],
 html[data-display-mode="glass"] button[aria-label="Pause"] { background-color: hsl(var(--primary) / 0.9); border-color: transparent; box-shadow: 0 6px 18px hsl(var(--primary) / 0.35); border-radius: 50%; }
 html[data-display-mode="glass"] .nav-button,
 html[data-display-mode="glass"] .nav-button:hover { background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: 1.5rem; }
-html[data-display-mode="glass"] .nav-button.active { background: hsl(var(--glass-border) / 0.12); color: hsl(var(--glass-text)); }
+html[data-display-mode="glass"] .nav-button.active,
+html[data-display-mode="glass"] .nav-button.active:hover { background: hsl(var(--glass-border) / 0.12); border-color: transparent; color: hsl(var(--glass-text)); }
 html[data-display-mode="glass"] .nav-button.active::before { display: none; }
 html[data-display-mode="glass"] .bottom-nav { left: 0.5rem; right: 0.5rem; bottom: 0.25rem; border: 1px solid var(--glass-line); border-radius: 2rem; gap: 0.25rem; }
 /* Floating bars are denser than cards so scrolled content never reads through them. */
@@ -709,3 +709,20 @@ html[data-display-mode="glass"] .player-controls button[aria-pressed="true"]:not
   color: hsl(var(--glass-accent));
 }
 html[data-display-mode="glass"] .player-controls .player-secondary-control[aria-pressed="false"] { color: hsl(var(--glass-muted) / 0.75); }
+
+/* Glass: scrolled content fades out under the floating player and navigation instead of showing through them. */
+.glass-shell::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(7rem + env(safe-area-inset-bottom));
+  z-index: 30;
+  pointer-events: none;
+  background: linear-gradient(to top, hsl(var(--background)) 62%, hsl(var(--background) / 0));
+  transition: opacity 0.25s ease;
+}
+.glass-shell:has(.player-dock)::after { height: calc(12rem + env(safe-area-inset-bottom)); background: linear-gradient(to top, hsl(var(--background)) 74%, hsl(var(--background) / 0)); }
+html[data-glass-video="off"] .glass-shell::after { background: linear-gradient(to top, hsl(var(--background)) 62%, hsl(var(--background) / 0)); }
+.glass-shell.interface-hidden::after { opacity: 0; }
